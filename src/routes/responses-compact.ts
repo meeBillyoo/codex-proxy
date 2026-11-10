@@ -4,6 +4,8 @@
 
 import type { Context } from "hono";
 import type { StatusCode } from "hono/utils/http-status";
+import { AccountQueueError } from "../auth/account-pool.js";
+import type { AcquiredAccount } from "../auth/types.js";
 import type { AccountPool } from "../auth/account-pool.js";
 import { clearCfChallengeCooldown } from "../auth/cf-challenge-cooldown.js";
 import type { CookieJar } from "../proxy/cookie-jar.js";
@@ -12,7 +14,7 @@ import type { CodexCompactRequest } from "../proxy/codex-api.js";
 import { sanitizeCodexInputItems } from "../proxy/reasoning-input-sanitizer.js";
 import type { UsageInfo } from "../translation/codex-event-extractor.js";
 import { parseModelName, resolveModelId, isRequestableModel } from "../models/model-store.js";
-import { acquireAccount, releaseAccount } from "./shared/account-acquisition.js";
+import { releaseAccount } from "./shared/account-acquisition.js";
 import { handleCodexApiError } from "./shared/proxy-error-handler.js";
 import { staggerIfNeeded } from "./shared/proxy-stagger.js";
 import { withRetry } from "../utils/retry.js";
@@ -106,7 +108,20 @@ export async function handleCompact(
   const TAG = "Compact";
   const released = new Set<string>();
 
-  const acquired = acquireAccount(accountPool, modelId, TAG);
+  let acquired: AcquiredAccount | null;
+  try {
+    acquired = await accountPool.acquireQueued({ model: modelId, signal: c.req.raw.signal });
+  } catch (error) {
+    if (c.req.raw.signal.aborted) return new Response(null, { status: 499 });
+    if (!(error instanceof AccountQueueError)) throw error;
+    c.header("Retry-After", "5");
+    c.header("X-Codex-Proxy-Error-Code", error.code);
+    return c.json({ error: { type: "server_error", code: error.code, message: error.message } }, 503);
+  }
+  if (c.req.raw.signal.aborted) {
+    if (acquired) accountPool.releaseWithoutCounting(acquired.entryId);
+    return new Response(null, { status: 499 });
+  }
   if (!acquired) {
     c.status(503);
     return c.json(formatResponsesError(503, "The Codex CLI account is unavailable, expired, or rate-limited."));

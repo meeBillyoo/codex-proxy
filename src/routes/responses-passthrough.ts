@@ -155,6 +155,12 @@ function stripCodexErrorPrefix(message: string): string {
 
 function classifyResponsesStreamError(status: number, message: string): ResponsesStreamError {
   const cleanMessage = stripCodexErrorPrefix(message);
+  if (cleanMessage.startsWith("The Codex CLI account request queue is full.")) {
+    return { type: "server_error", code: "account_queue_full", message: cleanMessage };
+  }
+  if (cleanMessage.startsWith("Timed out waiting for a Codex CLI account concurrency slot.")) {
+    return { type: "server_error", code: "account_queue_timeout", message: cleanMessage };
+  }
   if (cleanMessage.toLowerCase().startsWith("the codex cli account is busy")) {
     return {
       type: "server_error",

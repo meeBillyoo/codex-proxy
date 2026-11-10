@@ -61,6 +61,21 @@ describe("ConfigSchema", () => {
     });
   });
 
+  it("accepts the six-slot, eight-request, 180-second queue configuration", () => {
+    const config = ConfigSchema.parse({
+      api: {}, client: {}, model: {}, server: {}, session: {},
+      auth: { max_concurrent_per_account: 6, max_queued_requests: 8, queue_timeout_ms: 180_000 },
+    });
+    expect(config.auth).toMatchObject({ max_concurrent_per_account: 6, max_queued_requests: 8, queue_timeout_ms: 180_000 });
+  });
+
+  it.each([
+    { max_queued_requests: -1 }, { max_queued_requests: 1.5 },
+    { queue_timeout_ms: 0 }, { queue_timeout_ms: 2_147_483_648 },
+  ])("rejects invalid queue settings %j", (auth) => {
+    expect(ConfigSchema.safeParse({ api: {}, client: {}, model: {}, server: {}, session: {}, auth }).success).toBe(false);
+  });
+
   it("respects overridden values", () => {
     const result = ConfigSchema.parse({
       api: { timeout_seconds: 120 },

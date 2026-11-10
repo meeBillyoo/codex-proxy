@@ -54,6 +54,7 @@ vi.mock("@src/proxy/codex-api.js", async (importOriginal) => {
   };
 });
 
+import { AccountQueueError } from "@src/auth/account-pool.js";
 import { CodexApiError } from "@src/proxy/codex-api.js";
 import { createResponsesRoutes } from "@src/routes/responses.js";
 
@@ -61,6 +62,9 @@ function createMockAccountPool() {
   return {
     isAuthenticated: vi.fn(() => true),
     validateProxyApiKey: vi.fn(() => true),
+    async acquireQueued(options: { model?: string } = {}) {
+      return this.acquire({ model: options.model });
+    },
     acquire: vi.fn(() => ({
       entryId: "entry_1",
       token: "token_1",
@@ -205,4 +209,22 @@ describe("/v1/responses stream error formatting", () => {
       },
     });
   });
+  it.each(["account_queue_full", "account_queue_timeout"] as const)("exposes %s as retryable HTTP 503 with a Responses failure event", async (code) => {
+    const accountPool = createMockAccountPool();
+    accountPool.acquireQueued = vi.fn(async () => { throw new AccountQueueError(code); });
+    const app = new Hono();
+    app.use("*", async (c, next) => { c.set("authRole", "master"); await next(); });
+    app.route("/", createResponsesRoutes(accountPool as never));
+    const res = await app.request("/v1/responses", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: "codex", input: "Hello", stream: true }),
+    });
+    expect(res.status).toBe(503);
+    expect(res.headers.get("retry-after")).toBe("5");
+    expect(res.headers.get("x-codex-proxy-error-code")).toBe(code);
+    expect(parseFirstSSEEvent(await res.text())).toMatchObject({ event: "response.failed", data: { error: { code } } });
+    expect(accountPool.acquire).not.toHaveBeenCalled();
+    expect(accountPool.release).not.toHaveBeenCalled();
+  });
+
 });

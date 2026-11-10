@@ -62,6 +62,7 @@ export function respondWithNoAccount(options: RespondWithNoAccountOptions): Resp
     if (availability?.reason === "busy") {
       c.status(503);
       c.header("X-Codex-Proxy-Error-Code", "account_busy");
+      c.header("Retry-After", "5");
     }
     return streamErrorResponse(
       c,

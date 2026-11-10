@@ -44,6 +44,8 @@ export function createMockConfig(overrides?: MockConfigOverrides): AppConfig {
     auth: {
       max_concurrent_per_account: 3,
       request_interval_ms: 50,
+      max_queued_requests: 8,
+      queue_timeout_ms: 180_000,
       rate_limit_backoff_seconds: 60,
     },
     server: {

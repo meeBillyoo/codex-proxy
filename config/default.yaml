@@ -34,6 +34,9 @@ model:
 auth:
   max_concurrent_per_account: 3
   request_interval_ms: 50
+  # Shared FIFO queue after all account concurrency slots are occupied. 0 disables.
+  max_queued_requests: 8
+  queue_timeout_ms: 180000
   rate_limit_backoff_seconds: 60
 server:
   host: 127.0.0.1

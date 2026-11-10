@@ -159,6 +159,9 @@ import { EmptyResponseError, UpstreamPrematureCloseError } from "@src/translatio
 
 function createMockAccountPool(overrides: Record<string, unknown> = {}) {
   return {
+    async acquireQueued(options: { model?: string } = {}) {
+      return this.acquire({ model: options.model });
+    },
     acquire: vi.fn(() => ({ entryId: "e1", token: "tok", accountId: "acc1" })),
     release: vi.fn(),
     markRateLimited: vi.fn(),

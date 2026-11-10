@@ -17,7 +17,6 @@ import type { AccountEntry, AccountInfo, AccountUsage, AcquiredAccount, CodexQuo
 
 const ENTRY_ID = "codex-cli";
 const STATE_FILE = "codex-account-state.json";
-const ACQUIRE_LOCK_TTL_MS = 5 * 60 * 1000;
 
 interface PersistedAccountState {
   version: 1;
@@ -37,6 +36,24 @@ export interface AccountCapacitySummary {
   total_slots: number;
   used_slots: number;
   available_slots: number;
+  queued_requests: number;
+  queue_limit: number;
+  queue_timeout_ms: number;
+}
+
+export class AccountQueueError extends Error {
+  constructor(readonly code: "account_queue_full" | "account_queue_timeout") {
+    super(code === "account_queue_full"
+      ? "The Codex CLI account request queue is full. Retry after an in-flight request completes."
+      : "Timed out waiting for a Codex CLI account concurrency slot.");
+    this.name = "AccountQueueError";
+  }
+}
+
+interface PendingAccountRequest {
+  model?: string;
+  signal?: AbortSignal;
+  finish(account: AcquiredAccount | null, error?: unknown): void;
 }
 
 export type AccountUnavailableReason =
@@ -97,6 +114,8 @@ function loadState(): PersistedAccountState {
 export class AccountPool {
   private entry: AccountEntry | null = null;
   private activeSlots: number[] = [];
+  private pendingRequests: PendingAccountRequest[] = [];
+  private destroyed = false;
   private persistTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly state = loadState();
 
@@ -139,6 +158,7 @@ export class AccountPool {
       .then((mod) => mod.getWsPool().evictByEntryId(ENTRY_ID))
       .catch(() => {});
 
+    this.drainQueue();
     return { account: this.toInfo(this.entry), auth_file: getCliAuthPath() };
   }
 
@@ -147,18 +167,61 @@ export class AccountPool {
   }
 
   acquire(options?: { model?: string }): AcquiredAccount | null {
+    // Synchronous callers (diagnostics and retries) must not jump the queue.
+    if (this.pendingRequests.length > 0) return null;
+    return this.acquireAvailable(options);
+  }
+
+  async acquireQueued(options: { model?: string; signal?: AbortSignal } = {}): Promise<AcquiredAccount | null> {
+    const { model, signal } = options;
+    signal?.throwIfAborted();
+    const acquired = this.acquire({ model });
+    if (acquired) return acquired;
+    if (this.destroyed || this.getAvailability(model).reason !== "busy") return null;
+
+    const auth = getConfig().auth;
+    const limit = auth.max_queued_requests ?? 8;
+    const timeoutMs = auth.queue_timeout_ms ?? 180_000;
+    if (limit === 0) return null;
+    if (this.pendingRequests.length >= limit) throw new AccountQueueError("account_queue_full");
+
+    return new Promise<AcquiredAccount | null>((resolve, reject) => {
+      let settled = false;
+      const pending: PendingAccountRequest = {
+        model,
+        signal,
+        finish: (account, error) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          signal?.removeEventListener("abort", onAbort);
+          const index = this.pendingRequests.indexOf(pending);
+          if (index >= 0) this.pendingRequests.splice(index, 1);
+          if (error !== undefined) reject(error);
+          else resolve(account);
+        },
+      };
+      const onAbort = () => pending.finish(null, signal?.reason ?? new DOMException("Request aborted", "AbortError"));
+      const timer = setTimeout(() => pending.finish(null, new AccountQueueError("account_queue_timeout")), timeoutMs);
+      timer.unref?.();
+      this.pendingRequests.push(pending);
+      signal?.addEventListener("abort", onAbort, { once: true });
+      if (signal?.aborted) onAbort();
+    });
+  }
+
+  private acquireAvailable(options?: { model?: string }): AcquiredAccount | null {
+    if (this.destroyed) return null;
     const entry = this.entry;
     if (!entry) return null;
     this.refreshStatus(entry);
     if (entry.status !== "active") return null;
     if (this.isQuotaBlocked(options?.model)) return null;
 
-    const now = Date.now();
-    this.activeSlots = this.activeSlots.filter((startedAt) => now - startedAt <= ACQUIRE_LOCK_TTL_MS);
     const maxConcurrent = getConfig().auth.max_concurrent_per_account ?? 3;
     if (this.activeSlots.length >= maxConcurrent) return null;
     const prevSlotMs = this.activeSlots.at(-1) ?? null;
-    this.activeSlots.push(now);
+    this.activeSlots.push(Date.now());
     return { entryId: ENTRY_ID, token: entry.token, accountId: entry.accountId, codexFingerprintMode: "off", prevSlotMs };
   }
 
@@ -210,7 +273,22 @@ export class AccountPool {
   }
 
   private releaseSlot(entryId: string): void {
-    if (entryId === ENTRY_ID) this.activeSlots.shift();
+    if (entryId !== ENTRY_ID) return;
+    this.activeSlots.shift();
+    this.drainQueue();
+  }
+
+  private drainQueue(): void {
+    while (this.pendingRequests.length > 0) {
+      const pending = this.pendingRequests[0];
+      if (pending.signal?.aborted) {
+        pending.finish(null, pending.signal.reason ?? new DOMException("Request aborted", "AbortError"));
+        continue;
+      }
+      const acquired = this.acquireAvailable({ model: pending.model });
+      if (!acquired && !this.destroyed && this.getAvailability(pending.model).reason === "busy") return;
+      pending.finish(acquired);
+    }
   }
 
   hasAvailableAccount(): boolean {
@@ -243,10 +321,8 @@ export class AccountPool {
       return { available: false, reason: "quota_exhausted", status: entry.status };
     }
 
-    const now = Date.now();
-    this.activeSlots = this.activeSlots.filter((startedAt) => now - startedAt <= ACQUIRE_LOCK_TTL_MS);
     const maxConcurrent = getConfig().auth.max_concurrent_per_account ?? 3;
-    if (this.activeSlots.length >= maxConcurrent) {
+    if (this.activeSlots.length >= maxConcurrent || this.pendingRequests.length > 0) {
       return {
         available: false,
         reason: "busy",
@@ -262,9 +338,9 @@ export class AccountPool {
     if (!this.entry || entryId !== ENTRY_ID) return;
     this.entry.status = status;
     if (status !== "active") {
-      this.activeSlots = [];
       void import("../proxy/ws-pool.js").then((mod) => mod.getWsPool().evictByEntryId(ENTRY_ID)).catch(() => {});
     }
+    this.drainQueue();
     this.schedulePersist();
   }
 
@@ -328,6 +404,7 @@ export class AccountPool {
     };
     entry.quotaFetchedAt = new Date().toISOString();
     entry.quotaVerifyRequired = false;
+    this.drainQueue();
     this.schedulePersist();
   }
 
@@ -394,10 +471,17 @@ export class AccountPool {
   getCapacitySummary(): AccountCapacitySummary {
     const max = getConfig().auth.max_concurrent_per_account ?? 3;
     const used = this.activeSlots.length;
-    return { max_concurrent_per_account: max, total_slots: max, used_slots: used, available_slots: Math.max(0, max - used) };
+    return {
+      max_concurrent_per_account: max, total_slots: max, used_slots: used, available_slots: Math.max(0, max - used),
+      queued_requests: this.pendingRequests.length,
+      queue_limit: getConfig().auth.max_queued_requests ?? 8,
+      queue_timeout_ms: getConfig().auth.queue_timeout_ms ?? 180_000,
+    };
   }
 
   destroy(): void {
+    this.destroyed = true;
+    this.drainQueue();
     if (this.persistTimer) clearTimeout(this.persistTimer);
     this.persistNow();
     this.activeSlots = [];

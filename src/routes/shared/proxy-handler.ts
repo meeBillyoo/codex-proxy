@@ -22,7 +22,9 @@
 
 import { CodexApi, CodexApiError, PreviousResponseWebSocketError } from "../../proxy/codex-api.js";
 import { toQuota } from "../../auth/quota-utils.js";
-import { acquireAccount, releaseAccount } from "./account-acquisition.js";
+import { releaseAccount } from "./account-acquisition.js";
+import { AccountQueueError } from "../../auth/account-pool.js";
+import type { AcquiredAccount } from "../../auth/types.js";
 import { handleCodexApiError } from "./proxy-error-handler.js";
 import { handleStreaming } from "./streaming-handler.js";
 import { handleNonStreaming } from "./non-streaming-handler.js";
@@ -67,23 +69,31 @@ export async function handleProxyRequest(options: HandleProxyRequestOptions): Pr
 
   const affinityMap = getSessionAffinityMap();
   const requestId = c.get("requestId") ?? randomUUID().slice(0, 8);
-  ensureProxyRequestInputArray(req);
-  const originalRequestState = captureImplicitResumeRequestState(req);
-  const sessionContext = buildProxySessionContext({ request: req, affinityMap });
-  let chainAdvanceTicket = sessionContext.chainAdvanceTicket;
-  let recoveryWsKeySuffix: string | undefined;
-  let continuityRecoveryCount = 0;
-
-  // turnState is scoped to one Codex turn. Preserve only a value supplied by
-  // the current client request; never restore it from cross-turn affinity.
-  applyProxyRequestForwardingDefaults({
-    request: req,
-    promptCacheKey: sessionContext.promptCacheKey,
-  });
-
   const released = new Set<string>();
 
-  const acquired = acquireAccount(accountPool, req.codexRequest.model, fmt.tag);
+  ensureProxyRequestInputArray(req);
+  const originalRequestState = captureImplicitResumeRequestState(req);
+  const requestSignal = c.req.raw.signal;
+  const queueStartMs = Date.now();
+  let acquired: AcquiredAccount | null;
+  try {
+    acquired = await accountPool.acquireQueued({ model: req.codexRequest.model, signal: requestSignal });
+  } catch (error) {
+    if (requestSignal.aborted) return new Response(null, { status: 499 });
+    if (!(error instanceof AccountQueueError)) throw error;
+    console.warn(`[account-queue] rid=${requestId} outcome=${error.code} waited_ms=${Date.now() - queueStartMs}`);
+    c.status(503);
+    c.header("Retry-After", "5");
+    c.header("X-Codex-Proxy-Error-Code", error.code);
+    return respondWithProxyError({ c, req, fmt, status: 503, message: error.message });
+  }
+  if (requestSignal.aborted) {
+    if (acquired) accountPool.releaseWithoutCounting(acquired.entryId);
+    return new Response(null, { status: 499 });
+  }
+  const queueWaitMs = Date.now() - queueStartMs;
+  c.header("X-Codex-Proxy-Queue-Wait-Ms", String(queueWaitMs));
+  if (acquired && queueWaitMs >= 10) console.log(`[account-queue] rid=${requestId} outcome=acquired waited_ms=${queueWaitMs}`);
   if (!acquired) {
     const availability = typeof accountPool.getAvailability === "function"
       ? accountPool.getAvailability(req.codexRequest.model)
@@ -101,6 +111,19 @@ export async function handleProxyRequest(options: HandleProxyRequestOptions): Pr
     }
     return respondWithNoAccount({ c, req, fmt, accountPool });
   }
+
+  const sessionContext = buildProxySessionContext({ request: req, affinityMap });
+  let chainAdvanceTicket = sessionContext.chainAdvanceTicket;
+  let recoveryWsKeySuffix: string | undefined;
+  let continuityRecoveryCount = 0;
+
+  // turnState is scoped to one Codex turn. Preserve only a value supplied by
+  // the current client request; never restore it from cross-turn affinity.
+  applyProxyRequestForwardingDefaults({
+    request: req,
+    promptCacheKey: sessionContext.promptCacheKey,
+  });
+
 
   const entry = accountPool.getEntry(acquired.entryId);
   if (entry?.quotaVerifyRequired) {
@@ -217,7 +240,8 @@ export async function handleProxyRequest(options: HandleProxyRequestOptions): Pr
   }
 
   const abortController = new AbortController();
-  c.req.raw.signal.addEventListener("abort", () => abortController.abort(), { once: true });
+  requestSignal.addEventListener("abort", () => abortController.abort(), { once: true });
+  if (requestSignal.aborted) abortController.abort();
 
   await staggerIfNeeded(acquired.prevSlotMs);
 

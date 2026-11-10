@@ -112,6 +112,8 @@ export const ConfigSchema = z.object({
   auth: z.object({
     max_concurrent_per_account: z.number().int().min(1).nullable().default(3),
     request_interval_ms: z.number().int().min(0).nullable().default(50),
+    max_queued_requests: z.number().int().min(0).max(1024).default(8),
+    queue_timeout_ms: z.number().int().min(1).max(2_147_483_647).default(180_000),
     rate_limit_backoff_seconds: z.number().min(1).default(60),
   }),
   server: z.object({
