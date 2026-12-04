@@ -130,7 +130,12 @@ export function createResponsesRoutes(
     const codexRequest: CodexResponsesRequest = {
       model: modelId,
       instructions: typeof body.instructions === "string" ? body.instructions : "",
-      input: Array.isArray(body.input) ? sanitizeCodexInputItems(body.input) : [],
+      input:
+        typeof body.input === "string"
+          ? [{ role: "user", content: body.input }]
+          : Array.isArray(body.input)
+            ? sanitizeCodexInputItems(body.input)
+            : [],
       stream: true,
       store: false,
     };

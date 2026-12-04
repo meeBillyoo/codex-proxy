@@ -23,7 +23,9 @@ describe("ConfigSchema", () => {
     expect(result.server.host).toBe("127.0.0.1");
     expect(result.server.proxy_api_key).toBeNull();
     expect(result.server.cors_allow_null_origin).toBe(false);
-    expect(result.auth.max_concurrent_per_account).toBe(3);
+    expect(result.auth.max_concurrent_per_account).toBe(6);
+    expect(result.auth.max_queued_requests).toBe(8);
+    expect(result.auth.queue_timeout_ms).toBe(180_000);
     expect(result.auth.request_interval_ms).toBe(50);
     expect(result.model.default).toBe("gpt-5.6-sol");
     expect(result.model.default_reasoning_effort).toBeNull();
@@ -61,12 +63,12 @@ describe("ConfigSchema", () => {
     });
   });
 
-  it("accepts the six-slot, eight-request, 180-second queue configuration", () => {
+  it("respects explicit concurrency and queue overrides", () => {
     const config = ConfigSchema.parse({
       api: {}, client: {}, model: {}, server: {}, session: {},
-      auth: { max_concurrent_per_account: 6, max_queued_requests: 8, queue_timeout_ms: 180_000 },
+      auth: { max_concurrent_per_account: 3, max_queued_requests: 0, queue_timeout_ms: 30_000 },
     });
-    expect(config.auth).toMatchObject({ max_concurrent_per_account: 6, max_queued_requests: 8, queue_timeout_ms: 180_000 });
+    expect(config.auth).toMatchObject({ max_concurrent_per_account: 3, max_queued_requests: 0, queue_timeout_ms: 30_000 });
   });
 
   it.each([

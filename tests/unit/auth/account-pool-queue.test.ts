@@ -12,7 +12,7 @@ describe("AccountPool bounded FIFO queue", () => {
     vi.useFakeTimers();
     setConfigForTesting(ConfigSchema.parse({
       api: {}, client: {}, model: {}, server: {}, session: {},
-      auth: { max_concurrent_per_account: 6, max_queued_requests: 8, queue_timeout_ms: 180_000 },
+      auth: {},
       quota: { skip_exhausted: false },
     }));
     pool = new AccountPool();

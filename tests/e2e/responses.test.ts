@@ -258,6 +258,22 @@ describe("E2E: POST /v1/responses", () => {
     expect(sent.instructions).toBe("");
   });
 
+  it("string input: normalizes to a user text input item", async () => {
+    const res = await responsesRequest({
+      input: "Reply with exactly OK.",
+      model: "codex",
+      stream: true,
+    });
+    expect(res.status).toBe(200);
+
+    const raw = getLastTransportBody();
+    expect(raw).toBeDefined();
+    const sent = JSON.parse(raw!) as { input?: Array<{ role?: string; content?: string }> };
+    expect(sent.input).toEqual([
+      { role: "user", content: "Reply with exactly OK." },
+    ]);
+  });
+
   // Streaming path: once the SSE response has been opened, upstream
   // failures (incl. 429) cannot change the HTTP status. The proxy emits
   // a `response.failed` SSE event with the structured error instead.

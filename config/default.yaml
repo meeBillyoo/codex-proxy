@@ -32,7 +32,7 @@ model:
   # in cases where the `instructions` field is overridden by server-injected context.
   system_prompt_strategy: instructions
 auth:
-  max_concurrent_per_account: 3
+  max_concurrent_per_account: 6
   request_interval_ms: 50
   # Shared FIFO queue after all account concurrency slots are occupied. 0 disables.
   max_queued_requests: 8

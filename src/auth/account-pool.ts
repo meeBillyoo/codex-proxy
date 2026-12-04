@@ -218,7 +218,7 @@ export class AccountPool {
     if (entry.status !== "active") return null;
     if (this.isQuotaBlocked(options?.model)) return null;
 
-    const maxConcurrent = getConfig().auth.max_concurrent_per_account ?? 3;
+    const maxConcurrent = getConfig().auth.max_concurrent_per_account ?? 6;
     if (this.activeSlots.length >= maxConcurrent) return null;
     const prevSlotMs = this.activeSlots.at(-1) ?? null;
     this.activeSlots.push(Date.now());
@@ -321,7 +321,7 @@ export class AccountPool {
       return { available: false, reason: "quota_exhausted", status: entry.status };
     }
 
-    const maxConcurrent = getConfig().auth.max_concurrent_per_account ?? 3;
+    const maxConcurrent = getConfig().auth.max_concurrent_per_account ?? 6;
     if (this.activeSlots.length >= maxConcurrent || this.pendingRequests.length > 0) {
       return {
         available: false,
@@ -469,7 +469,7 @@ export class AccountPool {
   }
 
   getCapacitySummary(): AccountCapacitySummary {
-    const max = getConfig().auth.max_concurrent_per_account ?? 3;
+    const max = getConfig().auth.max_concurrent_per_account ?? 6;
     const used = this.activeSlots.length;
     return {
       max_concurrent_per_account: max, total_slots: max, used_slots: used, available_slots: Math.max(0, max - used),
