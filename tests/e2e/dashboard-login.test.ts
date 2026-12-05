@@ -21,7 +21,7 @@ const mockConfig = {
   },
 };
 
-vi.mock("@src/config.js", () => ({
+vi.mock("@src/config/config.js", () => ({
   getConfig: vi.fn(() => mockConfig),
 }));
 
@@ -29,7 +29,7 @@ vi.mock("@hono/node-server/conninfo", () => ({
   getConnInfo: vi.fn(() => ({ remote: { address: "1.2.3.4" } })),
 }));
 
-vi.mock("@src/paths.js", () => ({
+vi.mock("@src/config/paths.js", () => ({
   getDataDir: vi.fn(() => "/tmp/codex-e2e-dashboard"),
   getConfigDir: vi.fn(() => "/tmp/codex-e2e-dashboard/config"),
 }));
@@ -37,9 +37,9 @@ vi.mock("@src/paths.js", () => ({
 // ── App setup ────────────────────────────────────────────────────
 
 import { Hono } from "hono";
-import { requestId } from "@src/middleware/request-id.js";
-import { errorHandler } from "@src/middleware/error-handler.js";
-import { createDashboardAuthRoutes, _resetRateLimitForTest } from "@src/routes/dashboard-login.js";
+import { requestId } from "@src/http/middleware/request-id.js";
+import { errorHandler } from "@src/http/middleware/error-handler.js";
+import { createDashboardAuthRoutes, _resetRateLimitForTest } from "@src/http/admin/dashboard-login.js";
 
 const app = new Hono();
 app.use("*", requestId);

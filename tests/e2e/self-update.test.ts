@@ -50,7 +50,7 @@ vi.mock("fs", () => ({
   mkdirSync: vi.fn(),
 }));
 
-vi.mock("@src/paths.js", () => ({
+vi.mock("@src/config/paths.js", () => ({
   getRootDir: vi.fn(() => "/mock"),
   isEmbedded: vi.fn(() => false),
   isLite: vi.fn(() => false),
@@ -61,7 +61,7 @@ vi.mock("@src/paths.js", () => ({
   getDesktopPublicDir: vi.fn(() => "/tmp/e2e-update/public-desktop"),
 }));
 
-vi.mock("@src/config.js", () => ({
+vi.mock("@src/config/config.js", () => ({
   getConfig: vi.fn(() => ({
     client: { app_version: "1.0.0", build_number: "100", platform: "darwin", arch: "arm64", originator: "test" },
     api: { base_url: "https://chatgpt.com" },
@@ -77,7 +77,7 @@ vi.mock("@src/config.js", () => ({
   reloadAllConfigs: vi.fn(),
 }));
 
-vi.mock("@src/update-checker.js", () => ({
+vi.mock("@src/update/checker.js", () => ({
   startUpdateChecker: vi.fn(),
   stopUpdateChecker: vi.fn(),
   getUpdateState: vi.fn(() => null),
@@ -109,7 +109,7 @@ vi.mock("@src/tls/curl-binary.js", () => ({
   supportsCompressed: vi.fn(() => true),
 }));
 
-vi.mock("@src/fingerprint/manager.js", () => ({
+vi.mock("@src/config/fingerprint.js", () => ({
   buildHeaders: vi.fn(() => ({})),
 }));
 
@@ -141,7 +141,7 @@ function createMockAccountPool() {
 }
 
 async function buildApp() {
-  const { createWebRoutes } = await import("@src/routes/web.js");
+  const { createWebRoutes } = await import("@src/http/admin/web.js");
   const accountPool = createMockAccountPool();
   const app = new Hono();
   app.route("/", createWebRoutes(accountPool as never));
@@ -220,7 +220,7 @@ describe("E2E: self-update routes", () => {
     });
 
     it("includes codex update state when available", async () => {
-      const { getUpdateState } = await import("@src/update-checker.js");
+      const { getUpdateState } = await import("@src/update/checker.js");
       vi.mocked(getUpdateState).mockReturnValue({
         current_version: "26.309.31024",
         current_build: "962",
@@ -516,7 +516,7 @@ describe("E2E: self-update routes", () => {
 
     it("returns 400 with electron auto-updater hint when embedded", async () => {
       // Override isEmbedded to simulate Electron mode
-      const paths = await import("@src/paths.js");
+      const paths = await import("@src/config/paths.js");
       vi.mocked(paths.isEmbedded).mockReturnValue(true);
 
       const app = await buildApp();

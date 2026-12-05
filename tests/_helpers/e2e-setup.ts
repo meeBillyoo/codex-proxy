@@ -115,7 +115,7 @@ vi.mock("@src/tls/transport.js", () => ({
   getTransport: vi.fn(() => mockTransport),
 }));
 
-vi.mock("@src/proxy/ws-transport.js", () => ({
+vi.mock("@src/upstream/ws/transport.js", () => ({
   createWebSocketResponse: vi.fn(async (
     wsUrl: string,
     headers: Record<string, string>,
@@ -128,7 +128,7 @@ vi.mock("@src/proxy/ws-transport.js", () => ({
     const result = await _transportPost(wsUrl, headers, body, signal, undefined, proxyUrl);
     if (result.status < 200 || result.status >= 300) {
       const errorBody = await new Response(result.body as BodyInit).text();
-      const { CodexApiError } = await import("@src/proxy/codex-types.js");
+      const { CodexApiError } = await import("@src/upstream/codex-types.js");
       throw new CodexApiError(result.status, errorBody);
     }
     return new Response(result.body as BodyInit, {
@@ -145,7 +145,7 @@ vi.mock("@src/tls/curl-binary.js", () => ({
   supportsCompressed: vi.fn(() => true),
 }));
 
-vi.mock("@src/config.js", () => ({
+vi.mock("@src/config/config.js", () => ({
   loadConfig: vi.fn(() => mockConfig),
   loadFingerprint: vi.fn(() => mockFingerprint),
   getConfig: vi.fn(() => mockConfig),
@@ -156,7 +156,7 @@ vi.mock("@src/config.js", () => ({
   reloadFingerprint: vi.fn(() => mockFingerprint),
 }));
 
-vi.mock("@src/paths.js", () => ({
+vi.mock("@src/config/paths.js", () => ({
   getConfigDir: vi.fn(() => "/tmp/codex-e2e/config"),
   getDataDir: vi.fn(() => "/tmp/codex-e2e/data"),
   getBinDir: vi.fn(() => "/tmp/codex-e2e/bin"),
@@ -193,7 +193,7 @@ vi.mock("fs", async (importOriginal) => {
   };
 });
 
-vi.mock("@src/update-checker.js", () => ({
+vi.mock("@src/update/checker.js", () => ({
   startUpdateChecker: vi.fn(),
   stopUpdateChecker: vi.fn(),
   getUpdateState: vi.fn(() => null),
@@ -203,7 +203,7 @@ vi.mock("@src/update-checker.js", () => ({
   isUpdateInProgress: vi.fn(() => false),
 }));
 
-vi.mock("@src/self-update.js", () => ({
+vi.mock("@src/update/self-update.js", () => ({
   startProxyUpdateChecker: vi.fn(),
   stopProxyUpdateChecker: vi.fn(),
   getProxyInfo: vi.fn(() => ({ version: "test", commit: "abc" })),
@@ -224,7 +224,7 @@ vi.mock("@src/models/model-fetcher.js", () => ({
   triggerImmediateRefresh: vi.fn(),
 }));
 
-vi.mock("@src/auth/usage-refresher.js", () => ({
+vi.mock("@src/account/usage-refresher.js", () => ({
   startQuotaRefresh: vi.fn(),
   stopQuotaRefresh: vi.fn(),
 }));

@@ -3,9 +3,9 @@ import {
   streamResponse,
   HEARTBEAT_INTERVAL_MS,
   type StreamWriter,
-} from "@src/routes/shared/response-processor.js";
-import type { FormatAdapter } from "@src/routes/shared/proxy-handler-types.js";
-import type { UpstreamAdapter } from "@src/proxy/upstream-adapter.js";
+} from "@src/http/pipeline/response-processor.js";
+import type { FormatAdapter } from "@src/http/pipeline/proxy-handler-types.js";
+import type { UpstreamAdapter } from "@src/upstream/upstream-adapter.js";
 
 const delay = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 

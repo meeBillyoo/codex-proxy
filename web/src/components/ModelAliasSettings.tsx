@@ -1,7 +1,10 @@
 import { useCallback, useMemo, useState, useEffect } from "preact/hooks";
-import { useT } from "../../../shared/i18n/context";
-import { useGeneralSettings } from "../../../shared/hooks/use-general-settings";
-import { useSettings } from "../../../shared/hooks/use-settings";
+import { useT } from "../i18n/context";
+import { useGeneralSettings } from "../hooks/use-general-settings";
+import { useSettings } from "../hooks/use-settings";
+import { SettingsSection } from "./ui/SettingsSection";
+import { inputCls } from "./ui/form";
+import { ICONS } from "./ui/icons";
 
 interface ModelAliasSettingsProps {
   models: string[];
@@ -100,22 +103,12 @@ export function ModelAliasSettings({ models }: ModelAliasSettingsProps) {
     }
   }, [gs, rows]);
 
-  const inputCls =
-    "w-full px-3 py-2 bg-white dark:bg-bg-dark border border-gray-200 dark:border-border-dark rounded-lg text-[0.78rem] font-mono text-slate-700 dark:text-text-main outline-none focus:ring-1 focus:ring-primary";
-
   return (
-    <section class="bg-white dark:bg-card-dark border border-gray-200 dark:border-border-dark rounded-xl shadow-sm overflow-hidden transition-colors">
-      <div class="px-5 py-4 border-b border-gray-100 dark:border-border-dark flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="flex size-7 items-center justify-center rounded-lg bg-primary-container text-primary">
-            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 7.5h6m-6 4.5h9m-9 4.5h4.5M5.25 4.5h13.5A2.25 2.25 0 0121 6.75v10.5a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 17.25V6.75A2.25 2.25 0 015.25 4.5z" />
-            </svg>
-          </div>
-          <h2 class="text-sm font-bold text-slate-800 dark:text-text-main">{t("settingsCategoryAliases")}</h2>
-        </div>
-
-        {/* Header Action / Save state */}
+    <SettingsSection
+      icon={ICONS.listBox}
+      title={t("settingsCategoryAliases")}
+      bodyClass="p-5 space-y-4"
+      actions={
         <div class="flex items-center gap-2">
           {saving && (
             <div class="inline-flex items-center justify-center size-8 shrink-0 text-primary">
@@ -152,9 +145,8 @@ export function ModelAliasSettings({ models }: ModelAliasSettingsProps) {
             </div>
           )}
         </div>
-      </div>
-
-      <div class="p-5 space-y-4">
+      }
+    >
         <p class="text-[0.75rem] text-slate-500 dark:text-text-dim">{t("modelAliasSettingsHint")}</p>
 
         {models && models.length > 0 && (
@@ -229,7 +221,6 @@ export function ModelAliasSettings({ models }: ModelAliasSettingsProps) {
             <span>{t("modelAliasAdd")}</span>
           </button>
         </div>
-      </div>
-    </section>
+    </SettingsSection>
   );
 }

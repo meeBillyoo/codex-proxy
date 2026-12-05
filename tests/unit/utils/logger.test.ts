@@ -11,7 +11,7 @@ async function importLogger(env: Record<string, string> = {}) {
   for (const [key, value] of Object.entries(env)) {
     vi.stubEnv(key, value);
   }
-  const mod = await import("@src/utils/logger.js");
+  const mod = await import("@src/observability/logger.js");
   return mod.log;
 }
 

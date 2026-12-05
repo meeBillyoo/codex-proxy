@@ -1,8 +1,8 @@
 import { WebSocketServer, type WebSocket } from "ws";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createWebSocketResponse, type WsCreateRequest } from "@src/proxy/ws-transport.js";
-import { PreviousResponseWebSocketError } from "@src/proxy/codex-types.js";
-import { WsConnectionPool } from "@src/proxy/ws-pool.js";
+import { createWebSocketResponse, type WsCreateRequest } from "@src/upstream/ws/transport.js";
+import { PreviousResponseWebSocketError } from "@src/upstream/codex-types.js";
+import { WsConnectionPool } from "@src/upstream/ws/pool.js";
 
 interface SeenRequest {
   connection: number;

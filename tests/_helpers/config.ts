@@ -3,7 +3,7 @@
  * Returns deep copies so tests don't pollute each other.
  */
 
-import type { AppConfig, FingerprintConfig } from "@src/config.js";
+import type { AppConfig, FingerprintConfig } from "@src/config/config.js";
 
 /** Section-level partial overrides for createMockConfig. */
 export interface MockConfigOverrides {

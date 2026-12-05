@@ -12,8 +12,8 @@ import { resolve } from "path";
 import { existsSync } from "fs";
 import type { TlsTransport, TlsTransportResponse } from "./transport.js";
 import { getProxyUrl } from "./proxy.js";
-import { getConfig } from "../config.js";
-import { getBinDir } from "../paths.js";
+import { getConfig } from "../config/config.js";
+import { getBinDir } from "../config/paths.js";
 
 interface NativeGetResponse {
   status: number;

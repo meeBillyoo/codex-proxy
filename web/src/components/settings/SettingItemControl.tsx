@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "preact/hooks";
 import type { ComponentChildren } from "preact";
-import { useT } from "../../../../shared/i18n/context";
+import { useT } from "../../i18n/context";
 
 interface SettingItemControlProps {
   label: string;

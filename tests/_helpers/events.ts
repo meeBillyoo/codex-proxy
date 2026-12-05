@@ -3,8 +3,8 @@
  * Creates ExtractedEvent objects that mock iterateCodexEvents() output.
  */
 
-import type { ExtractedEvent } from "@src/translation/codex-event-extractor.js";
-import type { TypedCodexEvent } from "@src/types/codex-events.js";
+import type { ExtractedEvent } from "@src/protocols/codex/event-extractor.js";
+import type { TypedCodexEvent } from "@src/protocols/codex/events.js";
 
 /** Create a text delta event. */
 export function createTextDelta(text: string): ExtractedEvent {

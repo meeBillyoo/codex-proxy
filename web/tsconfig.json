@@ -6,6 +6,7 @@
     "esModuleInterop": true,
     "strict": true,
     "noImplicitAny": true,
+    "noUnusedLocals": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,

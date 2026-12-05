@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/preact";
-import { I18nProvider } from "../../../shared/i18n/context";
+import { I18nProvider } from "../i18n/context";
 
 const mockSettings = vi.hoisted(() => ({
   useSettings: vi.fn(() => ({ apiKey: "pwd" })),
@@ -12,11 +12,11 @@ const mockGeneralSettings = vi.hoisted(() => ({
   useGeneralSettings: vi.fn(),
 }));
 
-vi.mock("../../../shared/hooks/use-settings", () => ({
+vi.mock("../hooks/use-settings", () => ({
   useSettings: mockSettings.useSettings,
 }));
 
-vi.mock("../../../shared/hooks/use-general-settings", () => ({
+vi.mock("../hooks/use-general-settings", () => ({
   useGeneralSettings: mockGeneralSettings.useGeneralSettings,
 }));
 

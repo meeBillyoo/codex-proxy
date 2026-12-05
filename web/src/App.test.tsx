@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import { describe, it, expect, beforeAll, afterEach } from "vitest";
 import { render, cleanup } from "@testing-library/preact";
-import { I18nProvider } from "../../shared/i18n/context";
+import { I18nProvider } from "./i18n/context";
 
 let TabBarComponent: typeof import("./App").TabBar;
 

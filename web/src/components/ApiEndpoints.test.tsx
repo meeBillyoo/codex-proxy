@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/preact";
 import { ApiEndpoints } from "./ApiEndpoints";
 
-vi.mock("../../../shared/i18n/context", () => ({
+vi.mock("../i18n/context", () => ({
   useT: () => (key: string) => key,
 }));
 

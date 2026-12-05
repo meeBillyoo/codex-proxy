@@ -10,8 +10,8 @@
 
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { startLocalWsServer, type LocalWsServerHandle } from "@helpers/ws-server.js";
-import { createWebSocketResponse, type WsCreateRequest } from "@src/proxy/ws-transport.js";
-import { WsConnectionPool, _resetWsPoolForTests } from "@src/proxy/ws-pool.js";
+import { createWebSocketResponse, type WsCreateRequest } from "@src/upstream/ws/transport.js";
+import { WsConnectionPool, _resetWsPoolForTests } from "@src/upstream/ws/pool.js";
 
 const baseRequest: WsCreateRequest = {
   type: "response.create",

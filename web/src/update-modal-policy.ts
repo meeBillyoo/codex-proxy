@@ -1,4 +1,4 @@
-import type { UpdateStatus } from "../../shared/hooks/use-update-status";
+import type { UpdateStatus } from "./hooks/use-update-status";
 
 interface UpdateModalAutoOpenInput {
   hasUpdate: boolean;

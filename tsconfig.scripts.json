@@ -9,6 +9,6 @@
   "include": [
     "scripts/build/**/*.d.ts",
     "scripts/build/**/*.ts",
-    "scripts/test-official-agent-sessions.ts"
+    "tests/scripts/official-agent-sessions.ts"
   ]
 }

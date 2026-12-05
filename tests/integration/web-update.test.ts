@@ -6,8 +6,8 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { Hono } from "hono";
-import type { DeployMode, ProxySelfUpdateResult } from "@src/self-update.js";
-import type { UpdateState } from "@src/update-checker.js";
+import type { DeployMode, ProxySelfUpdateResult } from "@src/update/self-update.js";
+import type { UpdateState } from "@src/update/checker.js";
 
 // ── Module-level mock control variables ──────────────────────────────
 
@@ -39,7 +39,7 @@ let _checkForUpdateResult: UpdateState = {
 
 // ── Mocks ────────────────────────────────────────────────────────────
 
-vi.mock("@src/self-update.js", () => ({
+vi.mock("@src/update/self-update.js", () => ({
   getProxyInfo: vi.fn(() => ({ version: "1.0.0", commit: "abc1234" })),
   canSelfUpdate: vi.fn(() => _canSelfUpdate),
   getDeployMode: vi.fn(() => _deployMode),
@@ -49,13 +49,13 @@ vi.mock("@src/self-update.js", () => ({
   isProxyUpdateInProgress: vi.fn(() => _proxyUpdateInProgress),
 }));
 
-vi.mock("@src/update-checker.js", () => ({
+vi.mock("@src/update/checker.js", () => ({
   getUpdateState: vi.fn(() => _updateState),
   checkForUpdate: vi.fn(async () => _checkForUpdateResult),
   isUpdateInProgress: vi.fn(() => _codexUpdateInProgress),
 }));
 
-vi.mock("@src/config.js", () => ({
+vi.mock("@src/config/config.js", () => ({
   getConfig: vi.fn(() => ({
     client: { app_version: "1.0.0", build_number: "100", platform: "darwin", arch: "arm64", originator: "test" },
     api: { base_url: "https://chatgpt.com" },
@@ -68,7 +68,7 @@ vi.mock("@src/config.js", () => ({
   })),
 }));
 
-vi.mock("@src/paths.js", () => ({
+vi.mock("@src/config/paths.js", () => ({
   getPublicDir: vi.fn(() => "/tmp/public"),
   getDesktopPublicDir: vi.fn(() => "/tmp/public-desktop"),
   getConfigDir: vi.fn(() => "/tmp/config"),
@@ -87,7 +87,7 @@ vi.mock("fs", () => ({
 
 // ── Import after mocks ───────────────────────────────────────────────
 
-import { createWebRoutes } from "@src/routes/web.js";
+import { createWebRoutes } from "@src/http/admin/web.js";
 
 // ── Helpers ──────────────────────────────────────────────────────────
 
@@ -312,7 +312,7 @@ describe("web update routes", () => {
     });
 
     it("handles check error gracefully", async () => {
-      const { checkProxySelfUpdate } = await import("@src/self-update.js");
+      const { checkProxySelfUpdate } = await import("@src/update/self-update.js");
       vi.mocked(checkProxySelfUpdate).mockRejectedValueOnce(new Error("git timeout"));
 
       const { app } = buildApp();

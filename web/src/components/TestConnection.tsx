@@ -1,7 +1,7 @@
 import { useState } from "preact/hooks";
-import { useT } from "../../../shared/i18n/context";
-import { useTestConnection } from "../../../shared/hooks/use-test-connection";
-import type { DiagnosticCheck, DiagnosticStatus } from "../../../shared/types";
+import { useT } from "../i18n/context";
+import { useTestConnection } from "../hooks/use-test-connection";
+import type { DiagnosticCheck, DiagnosticStatus } from "../types";
 
 const STATUS_COLORS: Record<DiagnosticStatus, string> = {
   pass: "text-green-600 dark:text-green-400",

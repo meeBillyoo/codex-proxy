@@ -1,20 +1,20 @@
 import { defineConfig } from "vitest/config";
 import { resolve } from "path";
 
-const projectRoot = resolve(__dirname, "..");
+const repoRoot = resolve(import.meta.dirname, "..", "..");
 
 export default defineConfig({
   resolve: {
     alias: {
-      "@src": resolve(projectRoot, "..", "src"),
+      "@src": resolve(repoRoot, "src"),
     },
   },
   test: {
-    root: resolve(projectRoot, ".."),
+    root: repoRoot,
     include: ["tests/real/**/*.test.ts"],
     environment: "node",
     testTimeout: 60_000,
     pool: "forks",
-    poolOptions: { forks: { maxForks: 1 } },
+    maxWorkers: 1,
   },
 });

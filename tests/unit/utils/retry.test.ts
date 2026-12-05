@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { CodexApiError } from "@src/proxy/codex-api.js";
+import { CodexApiError } from "@src/upstream/codex-types.js";
 
 // Import after mocks if needed — withRetry uses CodexApiError at runtime
 import { withRetry } from "@src/utils/retry.js";

@@ -2,10 +2,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { request } from "node:http";
 import { Hono } from "hono";
 import { serve } from "@hono/node-server";
-import { AccountPool } from "@src/auth/account-pool.js";
-import { ConfigSchema, setConfigForTesting } from "@src/config.js";
+import { AccountPool } from "@src/account/account-pool.js";
+import { ConfigSchema, setConfigForTesting } from "@src/config/config.js";
 
-vi.mock("@src/proxy/ws-pool.js", () => ({ getWsPool: () => ({ evictByEntryId: vi.fn() }) }));
+vi.mock("@src/upstream/ws/pool.js", () => ({ getWsPool: () => ({ evictByEntryId: vi.fn() }) }));
 
 let pool: AccountPool;
 afterEach(() => pool?.destroy());

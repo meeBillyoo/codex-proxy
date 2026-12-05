@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, cleanup, within } from "@testing-library/preact";
-import type { UsageDataPoint, UsageSummary } from "../../../../shared/hooks/use-usage-stats";
+import type { UsageDataPoint, UsageSummary } from "../../hooks/use-usage-stats";
 
 const mockUsageStats = vi.hoisted(() => ({
   useUsageSummary: vi.fn(),
@@ -12,12 +12,12 @@ const mockI18n = vi.hoisted(() => ({
   useT: vi.fn(),
 }));
 
-vi.mock("../../../../shared/hooks/use-usage-stats", () => ({
+vi.mock("../../hooks/use-usage-stats", () => ({
   useUsageSummary: mockUsageStats.useUsageSummary,
   useUsageHistory: mockUsageStats.useUsageHistory,
 }));
 
-vi.mock("../../../../shared/i18n/context", () => ({
+vi.mock("../../i18n/context", () => ({
   useT: mockI18n.useT,
 }));
 

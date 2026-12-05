@@ -34,16 +34,16 @@ const mockGeneralSettingsData = {
   credits_per_usd: 25,
 };
 
-vi.mock("../../../shared/i18n/context", () => ({
+vi.mock("../i18n/context", () => ({
   useT: () => (key: string) => key,
   useI18n: () => ({ t: (key: string) => key }),
 }));
 
-vi.mock("../../../shared/hooks/use-settings", () => ({
+vi.mock("../hooks/use-settings", () => ({
   useSettings: mockSettings.useSettings,
 }));
 
-vi.mock("../../../shared/hooks/use-general-settings", () => ({
+vi.mock("../hooks/use-general-settings", () => ({
   useGeneralSettings: () => ({
     data: mockGeneralSettingsData,
     saving: false,

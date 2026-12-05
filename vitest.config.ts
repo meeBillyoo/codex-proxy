@@ -16,7 +16,6 @@ export default defineConfig({
     setupFiles: ["./tests/setup.ts"],
     environment: "node",
     include: [
-      "shared/**/*.{test,spec}.ts",
       "tests/unit/**/*.{test,spec}.ts",
       "tests/integration/**/*.{test,spec}.ts",
       "tests/contract/**/*.{test,spec}.ts",

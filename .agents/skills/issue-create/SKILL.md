@@ -49,7 +49,7 @@ Ask the user (one consolidated question):
 
 Read the type spec:
 ```
-Read: .Codex/skills/issue-create/references/issue-types.md
+Read: .agents/skills/issue-create/references/issue-types.md
 ```
 
 Map answer to template path:
@@ -126,11 +126,11 @@ Do not grep silently — ask first, and only do it once.
 
 1. Read the chosen template:
    ```
-   Read: .Codex/skills/issue-create/assets/<template>.md
+   Read: .agents/skills/issue-create/assets/<template>.md
    ```
 2. Read the labels catalog:
    ```
-   Read: .Codex/skills/issue-create/references/labels.md
+   Read: .agents/skills/issue-create/references/labels.md
    ```
 3. Fill the template with the collected fields. Strip secrets per Important Rule #5.
 4. Pick labels:

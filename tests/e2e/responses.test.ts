@@ -24,13 +24,13 @@ import {
 // ── App imports (after mocks declared in e2e-setup) ──────────────────
 
 import { Hono } from "hono";
-import { requestId } from "@src/middleware/request-id.js";
-import { errorHandler } from "@src/middleware/error-handler.js";
-import { createResponsesRoutes } from "@src/routes/responses.js";
-import { createModelRoutes } from "@src/routes/models.js";
-import { createWebRoutes } from "@src/routes/web.js";
-import { AccountPool } from "@src/auth/account-pool.js";
-import { CookieJar } from "@src/proxy/cookie-jar.js";
+import { requestId } from "@src/http/middleware/request-id.js";
+import { errorHandler } from "@src/http/middleware/error-handler.js";
+import { createResponsesRoutes } from "@src/http/routes/responses.js";
+import { createModelRoutes } from "@src/http/routes/models.js";
+import { createWebRoutes } from "@src/http/admin/web.js";
+import { AccountPool } from "@src/account/account-pool.js";
+import { CookieJar } from "@src/upstream/cookie-jar.js";
 import { loadStaticModels } from "@src/models/model-store.js";
 
 // ── Per-test app lifecycle ───────────────────────────────────────────

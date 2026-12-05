@@ -3,8 +3,8 @@ import {
   useErrorLogs,
   formatRelativeTime,
   type ErrorGroup,
-} from "../../../shared/hooks/use-error-logs";
-import { useT } from "../../../shared/i18n/context";
+} from "../hooks/use-error-logs";
+import { useT } from "../i18n/context";
 import { accountToolbarControlClass, accountToolbarIconClass } from "../lib/account-toolbar";
 
 function sourceBadgeClass(source: string): string {

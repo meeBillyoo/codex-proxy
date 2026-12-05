@@ -6,7 +6,7 @@ vi.mock("dns/promises", () => ({
   lookup: (...args: unknown[]) => mockLookup(...args),
 }));
 
-vi.mock("@src/config.js", () => ({
+vi.mock("@src/config/config.js", () => ({
   getConfig: () => ({
     tls: { proxy_url: null },
   }),

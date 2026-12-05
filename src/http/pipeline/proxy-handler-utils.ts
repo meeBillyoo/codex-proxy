@@ -1,0 +1,82 @@
+import { CodexApi } from "../../upstream/codex-api.js";
+import type { CookieJar } from "../../upstream/cookie-jar.js";
+import type { CodexFingerprintMode } from "../../account/types.js";
+import type { UsageInfo } from "../../protocols/codex/event-extractor.js";
+import { calculateUsageCostUsd, loadPricingCatalog, resolveModelPricing } from "../../account/usage-pricing.js";
+
+let pricingCatalog: ReturnType<typeof loadPricingCatalog> | null = null;
+
+function getPricingCatalog(): ReturnType<typeof loadPricingCatalog> {
+  pricingCatalog ??= loadPricingCatalog();
+  return pricingCatalog;
+}
+
+/** Attach the model and local official-price estimate before account release. */
+export function annotateUsageCost(model: string | undefined, usage: UsageInfo | undefined): UsageInfo | undefined {
+  if (!usage) return undefined;
+  if (!model) return usage;
+  let estimatedCost = 0;
+  try {
+    const catalog = getPricingCatalog();
+    if (!resolveModelPricing(model, catalog)) return usage;
+    estimatedCost = calculateUsageCostUsd(model, usage, catalog);
+  } catch (err) {
+    // Test fixtures and minimal deployments may not ship the optional catalog.
+    // Preserve the legacy release payload until pricing data is available.
+    if (err instanceof Error && !err.message.includes("ENOENT")) {
+      console.warn(`[UsagePricing] Failed to calculate cost for model ${model}:`, err.message);
+    }
+    return usage;
+  }
+  return { ...usage, model, estimated_cost_usd: estimatedCost };
+}
+
+/** Strip CodexApiError's "Codex API error (NNN): " prefix so log warns that
+ *  already include status= don't duplicate it inside the message body. */
+export function stripCodexErrorPrefix(msg: string): string {
+  return msg.replace(/^Codex API error \(\d+\): /, "");
+}
+
+/** Annotate a usage payload with image_generation attempt outcome before
+ *  releasing the account, so `recordUsage` can split it into success vs failed
+ *  counters. Synthesizes a usage object when the failure path has none. */
+export function annotateImageGenOutcome(
+  usage: UsageInfo | undefined,
+  expectsImageGen: boolean | undefined,
+): UsageInfo | undefined {
+  if (!expectsImageGen) return usage;
+  // Prefer the format collector's own success determination when present —
+  // it only sets this after observing both a non-empty image result and the
+  // terminal event, which is stricter than "some image_output_tokens billed"
+  // (an upstream truncated/empty-result stream can still bill tokens).
+  const succeeded = usage?.image_request_succeeded
+    ?? ((usage?.image_output_tokens ?? 0) > 0);
+  if (usage) {
+    return { ...usage, image_request_attempted: true, image_request_succeeded: succeeded };
+  }
+  return {
+    input_tokens: 0,
+    output_tokens: 0,
+    image_request_attempted: true,
+    image_request_succeeded: false,
+  };
+}
+
+export function buildCodexApi(
+  token: string,
+  accountId: string | null,
+  cookieJar: CookieJar | undefined,
+  entryId: string,
+  codexFingerprintMode: CodexFingerprintMode = "off",
+): CodexApi {
+  return new CodexApi(
+    token,
+    accountId,
+    cookieJar,
+    entryId,
+    undefined,
+    undefined,
+    undefined,
+    { codexFingerprintMode },
+  );
+}

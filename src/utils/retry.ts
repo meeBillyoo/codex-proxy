@@ -1,4 +1,4 @@
-import { CodexApiError } from "../proxy/codex-api.js";
+import { CodexApiError } from "../upstream/codex-types.js";
 
 /** Retry a function on 5xx errors with exponential backoff. */
 export async function withRetry<T>(

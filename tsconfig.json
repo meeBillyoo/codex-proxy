@@ -6,6 +6,7 @@
     "esModuleInterop": true,
     "strict": true,
     "noImplicitAny": true,
+    "noUnusedLocals": true,
     "outDir": "dist",
     "rootDir": "src",
     "declaration": true,

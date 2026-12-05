@@ -21,13 +21,13 @@ import {
 import { buildTextStreamChunks } from "@helpers/sse.js";
 
 import { Hono } from "hono";
-import { requestId } from "@src/middleware/request-id.js";
-import { errorHandler } from "@src/middleware/error-handler.js";
-import { createGeminiRoutes } from "@src/routes/gemini.js";
-import { createModelRoutes } from "@src/routes/models.js";
-import { createWebRoutes } from "@src/routes/web.js";
-import { AccountPool } from "@src/auth/account-pool.js";
-import { CookieJar } from "@src/proxy/cookie-jar.js";
+import { requestId } from "@src/http/middleware/request-id.js";
+import { errorHandler } from "@src/http/middleware/error-handler.js";
+import { createGeminiRoutes } from "@src/http/routes/gemini.js";
+import { createModelRoutes } from "@src/http/routes/models.js";
+import { createWebRoutes } from "@src/http/admin/web.js";
+import { AccountPool } from "@src/account/account-pool.js";
+import { CookieJar } from "@src/upstream/cookie-jar.js";
 import { loadStaticModels } from "@src/models/model-store.js";
 
 interface TestContext {

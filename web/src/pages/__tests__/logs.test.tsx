@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/preact";
-import { I18nProvider } from "../../../../shared/i18n/context";
+import { I18nProvider } from "../../i18n/context";
 
 const mockLogs = vi.hoisted(() => ({
   useLogs: vi.fn(),
@@ -19,19 +19,19 @@ const mockClipboard = vi.hoisted(() => ({
   clipboardCopy: vi.fn(async () => true),
 }));
 
-vi.mock("../../../../shared/hooks/use-logs", () => ({
+vi.mock("../../hooks/use-logs", () => ({
   useLogs: mockLogs.useLogs,
 }));
 
-vi.mock("../../../../shared/hooks/use-settings", () => ({
+vi.mock("../../hooks/use-settings", () => ({
   useSettings: mockSettings.useSettings,
 }));
 
-vi.mock("../../../../shared/hooks/use-general-settings", () => ({
+vi.mock("../../hooks/use-general-settings", () => ({
   useGeneralSettings: mockGeneralSettings.useGeneralSettings,
 }));
 
-vi.mock("../../../../shared/utils/clipboard", () => ({
+vi.mock("../../lib/clipboard", () => ({
   clipboardCopy: mockClipboard.clipboardCopy,
 }));
 

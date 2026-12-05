@@ -36,15 +36,15 @@ vi.mock("@hono/node-server/conninfo", () => ({
   getConnInfo: (...args: unknown[]) => mockGetConnInfo(...args),
 }));
 
-vi.mock("@src/config.js", () => ({
+vi.mock("@src/config/config.js", () => ({
   getConfig: vi.fn(() => mockConfig),
   reloadAllConfigs: vi.fn(),
   getLocalConfigPath: vi.fn(() => "/tmp/test/local.yaml"),
   ROTATION_STRATEGIES: ["least_used", "round_robin", "sticky"],
 }));
 
-vi.mock("@src/paths.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@src/paths.js")>();
+vi.mock("@src/config/paths.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@src/config/paths.js")>();
   return {
     ...actual,
     getDataDir: () => tmpDataDir,
@@ -55,15 +55,15 @@ vi.mock("@src/utils/yaml-mutate.js", () => ({
   mutateYaml: vi.fn(),
 }));
 
-import { dashboardAuth } from "@src/middleware/dashboard-auth.js";
+import { dashboardAuth } from "@src/http/middleware/dashboard-auth.js";
 import {
   createDashboardAuthRoutes,
   _resetRateLimitForTest,
-} from "@src/routes/dashboard-login.js";
-import { createSettingsRoutes } from "@src/routes/admin/settings.js";
-import { createErrorLogRoutes } from "@src/routes/admin/error-logs.js";
-import { _resetForTest } from "@src/auth/dashboard-session.js";
-import { appendErrorLog } from "@src/logs/error-log.js";
+} from "@src/http/admin/dashboard-login.js";
+import { createSettingsRoutes } from "@src/http/admin/settings.js";
+import { createErrorLogRoutes } from "@src/http/admin/error-logs.js";
+import { _resetForTest } from "@src/account/dashboard-session.js";
+import { appendErrorLog } from "@src/observability/request-log/error-log.js";
 
 function createProductionOrderedApp(): Hono {
   const app = new Hono();

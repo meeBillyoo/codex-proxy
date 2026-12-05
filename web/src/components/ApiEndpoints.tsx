@@ -1,14 +1,7 @@
 import { useCallback, useEffect, useState } from "preact/hooks";
-import { useT } from "../../../shared/i18n/context";
-import type { ModelFamily } from "../../../shared/hooks/use-status";
-
-type HttpMethod = "GET" | "POST";
-
-interface ApiRequest {
-  url: string;
-  method: HttpMethod;
-  body?: Record<string, unknown>;
-}
+import { useT } from "../i18n/context";
+import type { ModelFamily } from "../hooks/use-status";
+import { probeEndpoint, type ApiRequest, type ApiTestResult, type HttpMethod } from "../api/endpoint-probe";
 
 interface ApiEndpoint {
   id: string;
@@ -16,14 +9,6 @@ interface ApiEndpoint {
   method: HttpMethod;
   path: string;
   buildRequest: (model: string) => ApiRequest;
-}
-
-interface ApiTestResult {
-  model: string;
-  ok: boolean;
-  status: number | null;
-  latencyMs: number;
-  error: string | null;
 }
 
 interface EndpointTestState {
@@ -185,22 +170,6 @@ export const API_ENDPOINTS: ApiEndpoint[] = [
   },
 ];
 
-function extractError(text: string, status: number): string {
-  if (!text.trim()) return `HTTP ${status}`;
-  try {
-    const payload = JSON.parse(text) as Record<string, unknown>;
-    if (typeof payload.message === "string") return payload.message;
-    if (typeof payload.error === "string") return payload.error;
-    if (payload.error && typeof payload.error === "object") {
-      const message = (payload.error as Record<string, unknown>).message;
-      if (typeof message === "string") return message;
-    }
-  } catch {
-    // Plain-text and SSE errors are surfaced below.
-  }
-  return text.trim().slice(0, 240);
-}
-
 export function ApiEndpoints({ apiKey, defaultModel, modelFamilies }: ApiEndpointsProps) {
   const t = useT();
   const modelIds = modelFamilies.map((family) => family.id);
@@ -215,42 +184,10 @@ export function ApiEndpoints({ apiKey, defaultModel, modelFamilies }: ApiEndpoin
     });
   }, [defaultModel, modelIds.join("\u0000")]);
 
-  const testRequest = useCallback(async (endpoint: ApiEndpoint, model: string): Promise<ApiTestResult> => {
-    const request = endpoint.buildRequest(model);
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 120_000);
-    const startedAt = performance.now();
-
-    try {
-      const headers: Record<string, string> = {};
-      if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
-      if (request.body) headers["Content-Type"] = "application/json";
-      const response = await fetch(request.url, {
-        method: request.method,
-        headers,
-        body: request.body ? JSON.stringify(request.body) : undefined,
-        signal: controller.signal,
-      });
-      const text = await response.text();
-      return {
-        model,
-        ok: response.ok,
-        status: response.status,
-        latencyMs: Math.round(performance.now() - startedAt),
-        error: response.ok ? null : extractError(text, response.status),
-      };
-    } catch (error) {
-      return {
-        model,
-        ok: false,
-        status: null,
-        latencyMs: Math.round(performance.now() - startedAt),
-        error: error instanceof Error ? error.message : String(error),
-      };
-    } finally {
-      window.clearTimeout(timeoutId);
-    }
-  }, [apiKey]);
+  const testRequest = useCallback(
+    (endpoint: ApiEndpoint, model: string) => probeEndpoint(endpoint.buildRequest(model), model, apiKey),
+    [apiKey],
+  );
 
   const runTests = useCallback(async (endpoint: ApiEndpoint, targets: string[]) => {
     if (targets.length === 0) return;

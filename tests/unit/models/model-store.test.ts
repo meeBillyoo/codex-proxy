@@ -31,12 +31,12 @@ vi.mock("fs", () => ({
   mkdirSync: vi.fn(),
 }));
 
-vi.mock("@src/paths.js", () => ({
+vi.mock("@src/config/paths.js", () => ({
   getConfigDir: vi.fn(() => "/tmp/test-config"),
   getDataDir: vi.fn(() => "/tmp/test-data"),
 }));
 
-vi.mock("@src/config.js", () => ({
+vi.mock("@src/config/config.js", () => ({
   getConfig: vi.fn(() => ({
     model: {
       default: "gpt-5.3-codex",
@@ -55,20 +55,8 @@ vi.mock("@src/models/model-fetcher.js", () => ({
 // Read the actual fixture file content at module evaluation time
 import { readFileSync as realReadFileSync } from "fs";
 
-import {
-  loadStaticModels,
-  isRecognizedModelName,
-  isRequestableModel,
-  parseModelName,
-  resolveModelId,
-  getModelInfo,
-  getModelCatalog,
-  getModelAliases,
-  applyBackendModels,
-  getModelPlanTypes,
-  KNOWN_OFFICIAL_MODELS,
-  applyBackendModelsForPlan,
-} from "@src/models/model-store.js";
+import { loadStaticModels, isRecognizedModelName, isRequestableModel, parseModelName, resolveModelId, getModelInfo, getModelCatalog, getModelAliases, applyBackendModels, getModelPlanTypes, applyBackendModelsForPlan } from "@src/models/model-store.js";
+import { KNOWN_OFFICIAL_MODELS } from "@src/models/catalog.js";
 
 // Minimal YAML content that js-yaml can parse
 const FIXTURE_YAML = `

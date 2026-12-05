@@ -19,12 +19,12 @@ vi.mock("fs", () => ({
   mkdirSync: vi.fn(),
 }));
 
-vi.mock("@src/paths.js", () => ({
+vi.mock("@src/config/paths.js", () => ({
   getConfigDir: vi.fn(() => "/tmp/test-config"),
   getDataDir: vi.fn(() => "/tmp/test-data"),
 }));
 
-vi.mock("@src/config.js", () => ({
+vi.mock("@src/config/config.js", () => ({
   getConfig: vi.fn(() => ({
     model: {
       default: "gpt-5.4",

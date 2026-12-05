@@ -16,13 +16,13 @@ import {
 } from "@helpers/e2e-setup.js";
 import { buildImageGenStreamChunks, buildTextStreamChunks, sseChunk } from "@helpers/sse.js";
 
-import { getConfig } from "@src/config.js";
+import { getConfig } from "@src/config/config.js";
 import { Hono } from "hono";
-import { requestId } from "@src/middleware/request-id.js";
-import { errorHandler } from "@src/middleware/error-handler.js";
-import { createImagesRoutes } from "@src/routes/images.js";
-import { AccountPool } from "@src/auth/account-pool.js";
-import { CookieJar } from "@src/proxy/cookie-jar.js";
+import { requestId } from "@src/http/middleware/request-id.js";
+import { errorHandler } from "@src/http/middleware/error-handler.js";
+import { createImagesRoutes } from "@src/http/routes/images.js";
+import { AccountPool } from "@src/account/account-pool.js";
+import { CookieJar } from "@src/upstream/cookie-jar.js";
 import { loadStaticModels } from "@src/models/model-store.js";
 
 interface TestContext {

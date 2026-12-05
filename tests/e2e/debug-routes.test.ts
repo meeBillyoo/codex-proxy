@@ -15,7 +15,7 @@ vi.mock("@hono/node-server/conninfo", () => ({
   getConnInfo: vi.fn(() => ({ remote: { address: mockRemoteAddress } })),
 }));
 
-vi.mock("@src/config.js", () => ({
+vi.mock("@src/config/config.js", () => ({
   getConfig: vi.fn(() => ({
     client: {
       app_version: "1.2024.0",
@@ -42,7 +42,7 @@ vi.mock("@src/config.js", () => ({
   })),
 }));
 
-vi.mock("@src/paths.js", () => ({
+vi.mock("@src/config/paths.js", () => ({
   getConfigDir: vi.fn(() => "/tmp/codex-e2e-debug/config"),
   getDataDir: vi.fn(() => "/tmp/codex-e2e-debug/data"),
   getBinDir: vi.fn(() => "/tmp/codex-e2e-debug/bin"),
@@ -68,7 +68,7 @@ vi.mock("@src/tls/transport.js", () => ({
   })),
 }));
 
-vi.mock("@src/auth/jwt-utils.js", () => ({
+vi.mock("@src/account/jwt-utils.js", () => ({
   decodeJwtPayload: vi.fn(() => ({ exp: Math.floor(Date.now() / 1000) + 3600 })),
   extractChatGptAccountId: vi.fn((token: string) => `acct-${token.slice(0, 8)}`),
   extractUserProfile: vi.fn(() => ({
@@ -91,8 +91,8 @@ vi.mock("@src/models/model-store.js", () => ({
 // ── Imports ──────────────────────────────────────────────────────
 
 import { Hono } from "hono";
-import { createHealthRoutes } from "@src/routes/admin/health.js";
-import { AccountPool } from "@src/auth/account-pool.js";
+import { createHealthRoutes } from "@src/http/admin/health.js";
+import { AccountPool } from "@src/account/account-pool.js";
 
 // ── Helpers ──────────────────────────────────────────────────────
 

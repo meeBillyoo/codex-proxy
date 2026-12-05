@@ -14,7 +14,7 @@ import { describe, it, expect, vi } from "vitest";
 import { readFileSync } from "fs";
 import { resolve } from "path";
 
-vi.mock("@src/config.js", () => ({
+vi.mock("@src/config/config.js", () => ({
   getConfig: vi.fn(() => ({
     model: {
       default: "gpt-5.3-codex",
@@ -25,7 +25,7 @@ vi.mock("@src/config.js", () => ({
   })),
 }));
 
-vi.mock("@src/paths.js", () => ({
+vi.mock("@src/config/paths.js", () => ({
   getConfigDir: vi.fn(() => "/tmp/test-config"),
 }));
 
@@ -38,8 +38,8 @@ vi.mock("@src/models/model-store.js", () => ({
   getModelInfo: vi.fn(() => undefined),
 }));
 
-import { translateAnthropicToCodexRequest } from "@src/translation/anthropic-to-codex.js";
-import type { AnthropicMessagesRequest } from "@src/types/anthropic.js";
+import { translateAnthropicToCodexRequest } from "@src/protocols/anthropic/request.js";
+import type { AnthropicMessagesRequest } from "@src/protocols/anthropic/schema.js";
 
 interface ContractFixture {
   name: string;

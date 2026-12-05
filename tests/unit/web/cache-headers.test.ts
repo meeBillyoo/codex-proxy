@@ -9,7 +9,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "fs";
 import { resolve } from "path";
 
-const WEB_TS_PATH = resolve(__dirname, "../../../src/routes/web.ts");
+const WEB_TS_PATH = resolve(__dirname, "../../../src/http/admin/web.ts");
 
 describe("web.ts cache headers", () => {
   const source = readFileSync(WEB_TS_PATH, "utf-8");

@@ -8,9 +8,9 @@
 
 import { vi } from "vitest";
 import { Hono } from "hono";
-import type { ProxyRequest } from "@src/routes/shared/proxy-handler-types.js";
+import type { ProxyRequest } from "@src/http/pipeline/proxy-handler-types.js";
 import { createMockFormatAdapter } from "@helpers/format-adapter.js";
-import { handleProxyRequest } from "@src/routes/shared/proxy-handler.js";
+import { handleProxyRequest } from "@src/http/pipeline/proxy-handler.js";
 
 export function createMockAccountPool(overrides: Record<string, unknown> = {}) {
   return {

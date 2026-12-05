@@ -6,11 +6,11 @@
  */
 
 import { vi, describe, it, expect } from "vitest";
-import type { CodexApi } from "@src/proxy/codex-api.js";
+import type { CodexApi } from "@src/upstream/codex-api.js";
 import {
   collectCodexToAnthropicResponse,
   streamCodexToAnthropic,
-} from "@src/translation/codex-to-anthropic.js";
+} from "@src/protocols/anthropic/response.js";
 
 // ── Mock helpers ──────────────────────────────────────────────────
 

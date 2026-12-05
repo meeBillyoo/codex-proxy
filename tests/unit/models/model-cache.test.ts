@@ -5,7 +5,7 @@
 
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
-vi.mock("@src/config.js", () => ({
+vi.mock("@src/config/config.js", () => ({
   getConfig: vi.fn(() => ({
     server: {},
     model: { default: "gpt-5.3-codex" },
@@ -14,7 +14,7 @@ vi.mock("@src/config.js", () => ({
   })),
 }));
 
-vi.mock("@src/paths.js", () => ({
+vi.mock("@src/config/paths.js", () => ({
   getConfigDir: vi.fn(() => "/fake/config"),
   getDataDir: vi.fn(() => "/fake/data"),
 }));

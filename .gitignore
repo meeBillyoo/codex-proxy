@@ -6,17 +6,17 @@ portable-release/
 public-desktop/
 data/
 /public/
-docs/*
-!docs/MULTI_AGENT_WORKFLOW.md
-!docs/SERVER_DEPLOYMENT_8221.md
+# Private, host-specific docs (server register, credentials paths)
+docs/private/
 bin/*
 !bin/README.md
 .env
 *.log
+run-logs*.txt
 .asar-out/
 tmp/
 .claude/*
-!.claude/skills/
+!.claude/skills
 native/target/
 native/codex-tls.linux-*.node
 

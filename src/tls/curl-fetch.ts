@@ -9,7 +9,7 @@
  */
 
 import { getTransport, type TlsTransport } from "./transport.js";
-import { buildAnonymousHeaders } from "../fingerprint/manager.js";
+import { buildAnonymousHeaders } from "../config/fingerprint.js";
 
 export interface CurlFetchResponse {
   status: number;

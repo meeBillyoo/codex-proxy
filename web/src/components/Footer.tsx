@@ -1,5 +1,5 @@
-import { useT } from "../../../shared/i18n/context";
-import type { UpdateStatus } from "../../../shared/hooks/use-update-status";
+import { useT } from "../i18n/context";
+import type { UpdateStatus } from "../hooks/use-update-status";
 
 interface FooterProps {
   updateStatus: UpdateStatus | null;

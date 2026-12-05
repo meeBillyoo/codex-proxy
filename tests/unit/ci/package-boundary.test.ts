@@ -96,7 +96,7 @@ describe("root package boundary", () => {
     expect(requireString(scripts, "test:lite")).toBe(
       "npm run build:lite && node scripts/portable/test-portable.mjs --allow-partial-native-matrix",
     );
-    expect(requireString(scripts, "build:web")).toBe("cd web && npx vite build");
+    expect(requireString(scripts, "build:web")).toBe("cd web && npx tsc --noEmit -p tsconfig.json && npx vite build");
     expect(requireString(scripts, "build")).toBe("npm run build:web && tsc");
     expect(requireString(scripts, "typecheck:scripts")).toBe("tsc -p tsconfig.scripts.json");
     expect(requireString(scripts, "dev")).toBe("tsx watch src/index.ts");
@@ -135,7 +135,7 @@ describe("root package boundary", () => {
     expect(requireStringArray(tsconfig, "include")).toEqual([
       "scripts/build/**/*.d.ts",
       "scripts/build/**/*.ts",
-      "scripts/test-official-agent-sessions.ts",
+      "tests/scripts/official-agent-sessions.ts",
     ]);
   });
 

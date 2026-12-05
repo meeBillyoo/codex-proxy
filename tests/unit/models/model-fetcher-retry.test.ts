@@ -1,19 +1,19 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-vi.mock("@src/config.js", () => ({
+vi.mock("@src/config/config.js", () => ({
   getConfig: vi.fn(() => ({
     model: { default: "gpt-5.3-codex" },
   })),
 }));
 
-vi.mock("@src/paths.js", () => ({
+vi.mock("@src/config/paths.js", () => ({
   getConfigDir: vi.fn(() => "/tmp/test-config"),
   getDataDir: vi.fn(() => "/tmp/test-data"),
 }));
 
 const mockGetModels = vi.fn<() => Promise<Array<{ slug: string }>>>();
 
-vi.mock("@src/proxy/codex-api.js", () => ({
+vi.mock("@src/upstream/codex-api.js", () => ({
   CodexApi: vi.fn().mockImplementation(function () {
     return { getModels: mockGetModels };
   }),
@@ -27,8 +27,8 @@ vi.mock("@src/utils/jitter.js", () => ({
   jitter: vi.fn((ms: number) => ms),
 }));
 
-import type { AccountPool } from "@src/auth/account-pool.js";
-import type { CookieJar } from "@src/proxy/cookie-jar.js";
+import type { AccountPool } from "@src/account/account-pool.js";
+import type { CookieJar } from "@src/upstream/cookie-jar.js";
 import {
   startModelRefresh,
   stopModelRefresh,

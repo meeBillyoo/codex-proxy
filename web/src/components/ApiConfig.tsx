@@ -1,7 +1,7 @@
-import { useT } from "../../../shared/i18n/context";
+import { useT } from "../i18n/context";
 import { CopyButton } from "./CopyButton";
 import { useCallback, useState, useEffect, useRef } from "preact/hooks";
-import type { ModelFamily } from "../../../shared/hooks/use-status";
+import type { ModelFamily } from "../hooks/use-status";
 
 interface ApiConfigProps {
   baseUrl: string;

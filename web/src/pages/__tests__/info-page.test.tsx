@@ -3,7 +3,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/preact";
 import { InfoPage } from "../InfoPage";
 
-vi.mock("../../../shared/i18n/context", () => ({
+vi.mock("../../i18n/context", () => ({
   useT: () => (key: string) => key,
   useI18n: () => ({ t: (key: string) => key }),
 }));

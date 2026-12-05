@@ -7,7 +7,7 @@
 
 import { createConnection } from "net";
 import { lookup } from "dns/promises";
-import { getConfig } from "../config.js";
+import { getConfig } from "../config/config.js";
 
 /**
  * Common local proxy ports to auto-detect.

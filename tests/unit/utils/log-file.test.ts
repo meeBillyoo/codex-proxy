@@ -8,7 +8,7 @@ import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { installFileLogger } from "@src/utils/log-file.js";
+import { installFileLogger } from "@src/observability/log-file.js";
 
 describe("installFileLogger", () => {
   const cleanups: Array<() => void> = [];

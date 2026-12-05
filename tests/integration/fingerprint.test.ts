@@ -9,12 +9,12 @@ import { createMockConfig, createMockFingerprint } from "@helpers/config.js";
 const mockConfig = createMockConfig();
 const mockFingerprint = createMockFingerprint();
 
-vi.mock("@src/config.js", () => ({
+vi.mock("@src/config/config.js", () => ({
   getConfig: vi.fn(() => mockConfig),
   getFingerprint: vi.fn(() => mockFingerprint),
 }));
 
-vi.mock("@src/auth/jwt-utils.js", () => ({
+vi.mock("@src/account/jwt-utils.js", () => ({
   extractChatGptAccountId: vi.fn((token: string) => {
     // Parse the JWT to extract accountId for realistic testing
     try {
@@ -35,12 +35,12 @@ vi.mock("@src/auth/jwt-utils.js", () => ({
   }),
 }));
 
-import { getConfig, getFingerprint } from "@src/config.js";
+import { getConfig, getFingerprint } from "@src/config/config.js";
 import {
   buildAnonymousHeaders,
   buildHeaders,
   buildHeadersWithContentType,
-} from "@src/fingerprint/manager.js";
+} from "@src/config/fingerprint.js";
 import { createValidJwt } from "@helpers/jwt.js";
 
 vi.mocked(getConfig).mockReturnValue(mockConfig);

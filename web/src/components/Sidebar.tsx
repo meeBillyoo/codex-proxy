@@ -1,5 +1,5 @@
 import { useEffect } from "preact/hooks";
-import { useI18n, useT } from "../../../shared/i18n/context";
+import { useI18n, useT } from "../i18n/context";
 import { NAV_ITEMS, type IconName } from "../navigation";
 
 const ICONS: Record<IconName, string> = {

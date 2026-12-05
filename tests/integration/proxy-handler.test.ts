@@ -7,18 +7,18 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { Hono } from "hono";
-import type { FormatCollectTranslatorOptions, ProxyRequest } from "@src/routes/shared/proxy-handler-types.js";
-import type { WsPoolContext } from "@src/proxy/codex-api.js";
-import type { CodexResponsesRequest, CodexUsageResponse } from "@src/proxy/codex-types.js";
-import type { ParsedRateLimit } from "@src/proxy/rate-limit-headers.js";
+import type { FormatCollectTranslatorOptions, ProxyRequest } from "@src/http/pipeline/proxy-handler-types.js";
+import type { WsPoolContext } from "@src/upstream/codex-api.js";
+import type { CodexResponsesRequest, CodexUsageResponse } from "@src/upstream/codex-types.js";
+import type { ParsedRateLimit } from "@src/upstream/rate-limit-headers.js";
 import { createMockFormatAdapter } from "@helpers/format-adapter.js";
-import { getSessionAffinityMap } from "@src/auth/session-affinity.js";
-import { buildVariantIdentity, resolvePromptCacheIdentity } from "@src/routes/shared/proxy-session-helpers.js";
-import { computeVariantHash } from "@src/routes/shared/variant-hash.js";
+import { getSessionAffinityMap } from "@src/account/session-affinity.js";
+import { buildVariantIdentity, resolvePromptCacheIdentity } from "@src/http/pipeline/proxy-session-helpers.js";
+import { computeVariantHash } from "@src/http/pipeline/variant-hash.js";
 import {
   _resetAllCfChallengeCooldowns,
   getCfChallengeCooldown,
-} from "@src/auth/cf-challenge-cooldown.js";
+} from "@src/account/cf-challenge-cooldown.js";
 
 // ── Module-level control for CodexApi.createResponse ──────────────────
 
@@ -34,7 +34,7 @@ let mockCreateResponse: MockCreateResponse | null = null;
 type MockGetUsage = () => Promise<CodexUsageResponse>;
 let mockGetUsage: MockGetUsage | null = null;
 
-vi.mock("@src/proxy/codex-api.js", () => {
+vi.mock("@src/upstream/codex-api.js", () => {
   class CodexApiError extends Error {
     status: number;
     body: string;
@@ -105,7 +105,7 @@ vi.mock("@src/proxy/codex-api.js", () => {
   return { CodexApi, CodexApiError, PreviousResponseWebSocketError };
 });
 
-vi.mock("@src/config.js", () => ({
+vi.mock("@src/config/config.js", () => ({
   getConfig: vi.fn(() => ({ auth: { request_interval_ms: 0 } })),
 }));
 
@@ -117,7 +117,7 @@ vi.mock("@src/utils/retry.js", () => ({
   withRetry: vi.fn(async (fn: () => Promise<unknown>) => fn()),
 }));
 
-vi.mock("@src/translation/codex-event-extractor.js", () => {
+vi.mock("@src/protocols/codex/event-extractor.js", () => {
   class EmptyResponseError extends Error {
     usage: { input_tokens: number; output_tokens: number } | undefined;
     responseId: string | null;
@@ -151,9 +151,9 @@ vi.mock("@src/translation/codex-event-extractor.js", () => {
 });
 
 // Import after mocks are set up
-import { handleProxyRequest } from "@src/routes/shared/proxy-handler.js";
-import { CodexApiError, PreviousResponseWebSocketError } from "@src/proxy/codex-api.js";
-import { EmptyResponseError, UpstreamPrematureCloseError } from "@src/translation/codex-event-extractor.js";
+import { handleProxyRequest } from "@src/http/pipeline/proxy-handler.js";
+import { CodexApiError, PreviousResponseWebSocketError } from "@src/upstream/codex-types.js";
+import { EmptyResponseError, UpstreamPrematureCloseError } from "@src/protocols/codex/event-extractor.js";
 
 // ── Helpers ───────────────────────────────────────────────────────────
 

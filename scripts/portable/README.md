@@ -1,5 +1,17 @@
 # No-Node Lite Browser/Server distribution
 
+> **Repository scope:** Lite build/pack/test scripts remain in this checkout as a
+> separate distribution path. They are not the PM2 or server-specific Compose
+> deployment procedure. This checkout has no tracked GitHub Actions workflows;
+> platform support described here must be verified on the target platform rather
+> than inferred from historical release CI. See the repository's
+> `docs/README.md` and `docs/MAINTENANCE.md` for maintenance entry points.
+>
+> **Authentication:** supply `PROXY_API_KEY` in the launcher process environment
+> and log in with the official Codex CLI as the same OS user. Credentials are read
+> from `$CODEX_HOME/auth.json` (default `~/.codex/auth.json`); portable mode changes
+> the runtime data location, not the CLI credential source.
+
 This distribution contains the bundled backend and web assets, but does not
 contain Node.js. It uses a per-user data directory by default; pass
 `--portable` when you explicitly want runtime data beside the package.
@@ -76,7 +88,7 @@ WebView2 Runtime is not installed. Download and run the official installer (~2 M
 After confirmation, the Bootstrapper is downloaded from Microsoft's official
 endpoint (`go.microsoft.com/fwlink/?linkid=2124703`), checked as a Windows
 executable, and verified with an Authenticode signature check (valid and
-signed by Microsoft — the same standard the release CI applies) before it is
+signed by Microsoft) before it is
 run with `/silent /install`. The downloaded installer is cached in the system
 temporary directory and reused for later attempts. If the download or the
 signature check fails, the official installation page is opened instead and
@@ -154,11 +166,10 @@ native `codex-proxy.exe`. The native launcher uses a single-instance mutex, so
 this option should not be run while another Lite launcher is active
 for the same user session.
 
-CI runs the same test on Windows, macOS, and Linux. The native build matrix
-also checks the platform/architecture-specific .node files. Unsupported
-architectures are covered by the loader contract test; they require a
-matching native build or emulator before they can be promoted to runtime
-smoke tests.
+For a release matrix, run the same test on Windows, macOS, and Linux and check
+the platform/architecture-specific `.node` files. This checkout does not include
+the historical release CI workflows. Unsupported architectures need a matching
+native build or emulator before runtime smoke coverage can be claimed.
 
 The Linux x64 musl artifact can also be tested directly after an Alpine build:
 

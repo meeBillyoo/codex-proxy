@@ -53,9 +53,9 @@ git log --oneline -10
 
 Then read the conventions:
 ```
-Read: .Codex/skills/pr-push/references/commit-conventions.md
-Read: .Codex/skills/pr-push/references/changelog-format.md
-Read: .Codex/skills/pr-push/references/pr-checklist.md
+Read: .agents/skills/pr-push/references/commit-conventions.md
+Read: .agents/skills/pr-push/references/changelog-format.md
+Read: .agents/skills/pr-push/references/pr-checklist.md
 ```
 
 Ask the user (in one consolidated message) for any field that cannot be inferred:
@@ -106,7 +106,7 @@ Do **NOT** proceed to Phase 2 until the user has explicitly confirmed (a) commit
 **Goal:** Get the branch to `origin` so a PR can be opened.
 
 1. Confirm the user wants to push (a single short "ready to push?" — they may have wanted to inspect the commit first).
-2. **Hook presence check.** The repo's pre-push gate lives at `.Codex/hooks/pre-push-validate.sh`, which is gitignored — fresh clones do **not** have it. Run `test -x .Codex/hooks/pre-push-validate.sh`:
+2. **Hook presence check.** The repo's pre-push gate lives at `.agents/hooks/pre-push-validate.sh`, which is gitignored — fresh clones do **not** have it. Run `test -x .agents/hooks/pre-push-validate.sh`:
    - **Hook present** → push normally; the hook will run.
    - **Hook missing** → warn the user that no pre-push gate is installed, then run the equivalent checks inline based on what the diff touched, before pushing:
      | Diff touches | Run |
@@ -128,7 +128,7 @@ Do **NOT** proceed to Phase 2 until the user has explicitly confirmed (a) commit
 
 1. Read the PR body template:
    ```
-   Read: .Codex/skills/pr-push/assets/pr-body-template.md
+   Read: .agents/skills/pr-push/assets/pr-body-template.md
    ```
 2. Determine PR title:
    - If the branch has a single commit, reuse the commit subject.

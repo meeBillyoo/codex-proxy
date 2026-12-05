@@ -5,13 +5,13 @@
  */
 
 import { vi, describe, it, expect } from "vitest";
-import type { ExtractedEvent } from "@src/translation/codex-event-extractor.js";
+import type { ExtractedEvent } from "@src/protocols/codex/event-extractor.js";
 
 // ── Mock iterateCodexEvents to yield controlled events ──────────────
 
 let mockEvents: ExtractedEvent[] = [];
 
-vi.mock("@src/translation/codex-event-extractor.js", async (importOriginal) => {
+vi.mock("@src/protocols/codex/event-extractor.js", async (importOriginal) => {
   const original = await importOriginal() as Record<string, unknown>;
   return {
     ...original,
@@ -23,11 +23,11 @@ vi.mock("@src/translation/codex-event-extractor.js", async (importOriginal) => {
   };
 });
 
-import { collectCodexResponse, streamCodexToOpenAI } from "@src/translation/codex-to-openai.js";
-import { collectCodexToAnthropicResponse } from "@src/translation/codex-to-anthropic.js";
-import { collectCodexToGeminiResponse } from "@src/translation/codex-to-gemini.js";
-import type { CodexApi } from "@src/proxy/codex-api.js";
-import type { ChatCompletionChunk } from "@src/types/openai.js";
+import { collectCodexResponse, streamCodexToOpenAI } from "@src/protocols/openai/response.js";
+import { collectCodexToAnthropicResponse } from "@src/protocols/anthropic/response.js";
+import { collectCodexToGeminiResponse } from "@src/protocols/gemini/response.js";
+import type { CodexApi } from "@src/upstream/codex-api.js";
+import type { ChatCompletionChunk } from "@src/protocols/openai/schema.js";
 
 const fakeCodexApi = {} as CodexApi;
 const fakeResponse = new Response(null);

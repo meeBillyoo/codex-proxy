@@ -1,9 +1,10 @@
 import { useState } from "preact/hooks";
-import { useT } from "../../../shared/i18n/context";
-import { useUsageSummary, useUsageHistory, type Granularity, type UsageHistoryRange } from "../../../shared/hooks/use-usage-stats";
-import { formatUsd } from "../../../shared/utils/format";
-import { UsageChart, formatNumber, formatHitRate, sumUsageWindow, sumWindow } from "../components/UsageChart";
-import type { TranslationKey } from "../../../shared/i18n/translations";
+import { useT } from "../i18n/context";
+import { useUsageSummary, useUsageHistory, type Granularity, type UsageHistoryRange } from "../hooks/use-usage-stats";
+import { formatUsd } from "../lib/format";
+import { UsageChart } from "../components/UsageChart";
+import { formatUsageNumber as formatNumber, formatHitRate, sumUsageWindow, sumWindow } from "../lib/usage-stats";
+import type { TranslationKey } from "../i18n/translations";
 
 const granularityOptions: Array<{ value: Granularity; label: TranslationKey }> = [
   { value: "five_min", label: "granularityFiveMin" },

@@ -3,7 +3,7 @@
  * Provides mock Response objects and helpers for testing SSE stream processing.
  */
 
-import type { CodexSSEEvent } from "@src/proxy/codex-api.js";
+import type { CodexSSEEvent } from "@src/upstream/codex-types.js";
 
 /** Create a Response whose body emits the given string chunks sequentially. */
 export function mockResponse(...chunks: string[]): Response {

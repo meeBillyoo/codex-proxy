@@ -1,7 +1,7 @@
 import { ApiConfig } from "../components/ApiConfig";
 import { ApiEndpoints } from "../components/ApiEndpoints";
 import { TestConnection } from "../components/TestConnection";
-import type { ModelFamily } from "../../../shared/hooks/use-status";
+import type { ModelFamily } from "../hooks/use-status";
 
 interface InfoPageProps {
   baseUrl: string;

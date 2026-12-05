@@ -4,11 +4,8 @@
  */
 
 import { useMemo } from "preact/hooks";
-import type { UsageDataPoint } from "../../../shared/hooks/use-usage-stats";
-import { formatHitRate, formatUsageNumber, sumUsageWindow, sumWindow } from "../../../shared/utils/usage-stats";
-
-export { formatHitRate, sumUsageWindow, sumWindow };
-export const formatNumber = formatUsageNumber;
+import type { UsageDataPoint } from "../hooks/use-usage-stats";
+import { formatHitRate, formatUsageNumber as formatNumber } from "../lib/usage-stats";
 
 interface UsageChartProps {
   data: UsageDataPoint[];

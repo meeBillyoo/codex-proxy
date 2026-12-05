@@ -3,7 +3,7 @@
  * Each export is a function returning ExtractedEvent[] (fresh copies each call).
  */
 
-import type { ExtractedEvent } from "@src/translation/codex-event-extractor.js";
+import type { ExtractedEvent } from "@src/protocols/codex/event-extractor.js";
 import {
   createCreated,
   createInProgress,

@@ -22,7 +22,7 @@ afterEach(() => {
 
 describe("debug-dump", () => {
   it("disabled by default — debugDumpPath returns null and writes are no-op", async () => {
-    const mod = await import("@src/utils/debug-dump.js");
+    const mod = await import("@src/observability/debug-dump.js");
     expect(mod.debugDumpEnabled()).toBe(false);
     expect(mod.debugDumpPath()).toBeNull();
     // append should not throw and should not produce a file
@@ -31,7 +31,7 @@ describe("debug-dump", () => {
 
   it("when enabled, dump path lives under os.tmpdir() (cross-platform)", async () => {
     process.env.CODEX_PROXY_DEBUG_DUMP = "1";
-    const mod = await import("@src/utils/debug-dump.js");
+    const mod = await import("@src/observability/debug-dump.js");
     expect(mod.debugDumpEnabled()).toBe(true);
 
     const path = mod.debugDumpPath();

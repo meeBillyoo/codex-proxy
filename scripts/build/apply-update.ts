@@ -190,7 +190,7 @@ function detectChanges(extracted: ExtractedFingerprint): Change[] {
       description: `New WHAM endpoints found: ${newEndpoints.join(", ")}`,
       current: "(known set)",
       updated: newEndpoints.join(", "),
-      file: "src/proxy/wham-api.ts",
+      file: "src/upstream/wham-api.ts",
     });
   }
 

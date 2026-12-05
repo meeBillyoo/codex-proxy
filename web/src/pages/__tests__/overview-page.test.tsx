@@ -1,8 +1,8 @@
 /** @vitest-environment jsdom */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/preact";
-import type { Account } from "../../../../shared/types";
-import type { ServerRuntime } from "../../../../shared/hooks/use-status";
+import type { Account } from "../../types";
+import type { ServerRuntime } from "../../hooks/use-status";
 
 const hookMocks = vi.hoisted(() => ({
   useUsageSummary: vi.fn(),
@@ -11,24 +11,23 @@ const hookMocks = vi.hoisted(() => ({
   useT: vi.fn(),
 }));
 
-vi.mock("../../../../shared/hooks/use-usage-stats", () => ({
+vi.mock("../../hooks/use-usage-stats", () => ({
   useUsageSummary: hookMocks.useUsageSummary,
   useUsageHistory: hookMocks.useUsageHistory,
 }));
 
-vi.mock("../../../../shared/hooks/use-reset-credits", () => ({
+vi.mock("../../hooks/use-reset-credits", () => ({
   useResetCredits: hookMocks.useResetCredits,
 }));
 
-vi.mock("../../../../shared/i18n/context", () => ({
+vi.mock("../../i18n/context", () => ({
   useT: hookMocks.useT,
 }));
 
 import {
   OverviewPage,
-  quotaRemaining,
-  resolveQuotaWindows,
 } from "../OverviewPage";
+import { quotaRemaining, resolveQuotaWindows } from "../../lib/quota-windows";
 
 const account: Account = {
   id: "codex-cli",

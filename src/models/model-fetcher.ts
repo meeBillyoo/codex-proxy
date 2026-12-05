@@ -5,10 +5,10 @@
  * Free function wrappers preserve backward compatibility for 7 importers.
  */
 
-import { CodexApi } from "../proxy/codex-api.js";
+import { CodexApi } from "../upstream/codex-api.js";
 import { applyBackendModelsForPlan } from "./model-store.js";
-import type { AccountPool } from "../auth/account-pool.js";
-import type { CookieJar } from "../proxy/cookie-jar.js";
+import type { AccountPool } from "../account/account-pool.js";
+import type { CookieJar } from "../upstream/cookie-jar.js";
 import { jitter } from "../utils/jitter.js";
 
 const REFRESH_INTERVAL_HOURS = 1;

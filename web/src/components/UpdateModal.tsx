@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "preact/hooks";
-import { useI18n } from "../../../shared/i18n/context";
-import type { UpdateStep } from "../../../shared/hooks/use-update-status";
-import type { TranslationKey } from "../../../shared/i18n/translations";
+import { useI18n } from "../i18n/context";
+import type { UpdateStep } from "../hooks/use-update-status";
+import type { TranslationKey } from "../i18n/translations";
 
 const STEP_LABELS: Record<string, TranslationKey> = {
   pull: "updatePulling",
